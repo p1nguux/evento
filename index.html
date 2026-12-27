@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>¿Cuánto me conoces?</title>
+<meta name="claude:search" content="Página para un concurso por parejas sobre cuánto se conocen. Incluye reglas, desempate, marcador de puntos y 100 preguntas de guía. Parecido a un juego de la pareja o test de compatibilidad de televisión.">
+<style>
+:root{--bg:#fbf7ff;--card:#fff;--tx:#24163a;--mu:#6b5b82;--ac:#7c2fd1;--ln:#e6d9f5;--gold:#a86a00}
+@media (prefers-color-scheme:dark){:root{--bg:#150d22;--card:#21152f;--tx:#f3ecfc;--mu:#b6a5cc;--ac:#b57bff;--ln:#3a2852;--gold:#ffc54d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,sans-serif}
+main,header,nav{max-width:760px;margin:auto;padding:0 16px}header{text-align:center;padding-top:28px}
+h1{margin:0;font-size:clamp(28px,7vw,44px);color:var(--ac)}h2{font-size:21px;margin:0 0 8px}
+.premio{font-size:22px;font-weight:800;color:var(--gold)}
+nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:16px auto}
+button,input{font:inherit;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:8px 14px}
+button{cursor:pointer}nav button[aria-selected=true],.main{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:700}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:14px}
+.mu{color:var(--mu)}li{margin:4px 0}[hidden]{display:none!important}
+.q{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--ln)}.q input{margin-top:6px}.q.used span{text-decoration:line-through;color:var(--mu)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1;min-width:0}
+.pts{font-size:26px;font-weight:800;min-width:2ch;text-align:center}
+</style>
+</head>
+<body>
+<header><h1>¿Cuánto me conoces?</h1><p class="mu">El concurso de parejas donde cada acierto vale un punto</p><div class="premio">🏆 Premio: 50K</div></header>
+<nav role="tablist"><button data-t="reglas">Reglas</button><button data-t="preguntas">100 preguntas</button><button data-t="marcador">Marcador</button><button data-t="desempate">Desempate</button></nav>
+<main>
+<section id="reglas">
+<div class="card"><h2>Cómo se juega</h2><ol>
+<li>Se participa por parejas.</li>
+<li>Dos empleados se llevan cada uno a un miembro de la pareja a un lado distinto, sin que puedan verse ni oírse. Móviles guardados.</li>
+<li>Se hacen las preguntas por separado. Uno responde sobre sí mismo y el otro intenta acertar lo que ha dicho.</li>
+<li>Cada respuesta se apunta en una hoja. Al final se comparan.</li>
+<li>Cada coincidencia suma <b>1 punto</b>.</li>
+<li>Gana la pareja con más puntos, es decir, la que más se conozca, y se lleva <b>50K</b>.</li></ol></div>
+<div class="card"><h2>Ejemplo: Alis y Logan</h2><p>Empleado 1 pregunta a Alis: «¿Cuál es tu color favorito?» → <b>Morado</b>.<br>Empleado 2 pregunta a Logan: «¿Cuál es el color favorito de Alis?» → <b>Morado</b>.<br>✅ Coinciden: <b>+1 punto</b>.</p><p class="mu">Si Logan dice «azul», no hay punto. Después se cambian los papeles.</p></div>
+<div class="card"><h2>Normas para que sea justo</h2><ul>
+<li>Cada pareja contesta 20 preguntas: 10 sobre cada miembro.</li>
+<li>Todas las parejas reciben las mismas preguntas.</li>
+<li>15 segundos por respuesta. Vale la primera y no se puede cambiar.</li>
+<li>Solo una respuesta por pregunta (no vale «morado o azul»).</li>
+<li>Se aceptan sinónimos claros (morado = violeta). En caso de duda decide el organizador.</li>
+<li>En las preguntas de «Nosotros», ambos responden lo mismo y tienen que coincidir.</li>
+<li>Las parejas que esperan no pueden escuchar las preguntas.</li></ul></div>
+</section>
+<section id="preguntas" hidden>
+<div class="card"><p>Al protagonista se le pregunta tal cual. A su pareja, cambiando «tu» por el nombre: «¿Cuál es el color favorito de Alis?». Marca las que ya hayas usado.</p>
+<div class="row"><input id="busca" class="grow" placeholder="Buscar pregunta o categoría" aria-label="Buscar"><button class="main" id="azar">Pregunta al azar</button></div>
+<p id="sale" style="font-weight:700;margin-bottom:0"></p></div>
+<div id="lista"></div>
+</section>
+<section id="marcador" hidden>
+<div class="card"><h2>Marcador</h2><form id="alta" class="row"><input id="nombre" class="grow" placeholder="Ej.: Alis y Logan" aria-label="Nombre de la pareja" required><button class="main">Añadir pareja</button></form><p id="estado" class="mu"></p></div>
+<div id="tabla"></div>
+<p class="mu">Los puntos se guardan solo en este navegador.</p>
+</section>
+<section id="desempate" hidden>
+<div class="card"><h2>Si hay empate en el primer puesto</h2><p>Solo juegan las parejas empatadas, separadas igual que antes. Se sigue este orden hasta que haya ganador:</p><ol>
+<li><b>Ronda extra:</b> 5 preguntas nuevas. Gana quien más acierte.</li>
+<li><b>Muerte súbita:</b> una pregunta cada vez (máximo 5). Si una pareja acierta y la otra falla, gana la que acertó.</li>
+<li><b>El número más cercano:</b> un miembro dice una cifra sobre sí mismo (por ejemplo, «¿cuántas fotos tienes en el móvil?») y el otro la estima. Gana quien menos se desvíe en porcentaje.</li>
+<li><b>Último recurso:</b> si siguen igualadas, se reparten el premio a partes iguales (con dos parejas, 25K cada una).</li></ol>
+<p class="mu">Anuncia estas reglas antes de empezar para evitar discusiones.</p></div>
+</section>
+</main>
+<script>
+const Q=[["Favoritos", "¿Cuál es tu color favorito?"], ["Favoritos", "¿Cuál es tu comida favorita?"], ["Favoritos", "¿Cuál es tu postre favorito?"], ["Favoritos", "¿Cuál es tu película favorita?"], ["Favoritos", "¿Cuál es tu serie favorita?"], ["Favoritos", "¿Cuál es tu cantante o grupo favorito?"], ["Favoritos", "¿Cuál es tu animal favorito?"], ["Favoritos", "¿Cuál es tu estación del año favorita?"], ["Favoritos", "¿Cuál es tu bebida favorita?"], ["Favoritos", "¿Cuál es tu sabor de helado favorito?"], ["Comida", "¿Qué comida no soportas?"], ["Comida", "¿Prefieres dulce o salado?"], ["Comida", "¿Qué pides siempre en una pizza?"], ["Comida", "¿Qué plato cocinas mejor?"], ["Comida", "¿Cuál es tu restaurante favorito?"], ["Comida", "¿Qué desayunas normalmente?"], ["Comida", "¿Café, té o ninguno?"], ["Comida", "¿Qué chuchería o snack no puede faltarte?"], ["Comida", "¿Te gusta la piña en la pizza?"], ["Comida", "¿Qué comida pedirías en tu cumpleaños?"], ["Personalidad", "¿Cuál es tu mayor virtud?"], ["Personalidad", "¿Cuál es tu peor defecto?"], ["Personalidad", "¿Qué es lo que más te enfada?"], ["Personalidad", "¿Qué te hace reír siempre?"], ["Personalidad", "¿Eres más de mañana o de noche?"], ["Personalidad", "¿Qué haces cuando estás triste?"], ["Personalidad", "¿Qué haces cuando te pones de los nervios?"], ["Personalidad", "¿Eres ordenado o desordenado?"], ["Personalidad", "¿Sueles llegar pronto, puntual o tarde?"], ["Personalidad", "¿Qué palabra o frase repites mucho?"], ["Miedos y manías", "¿Cuál es tu mayor miedo?"], ["Miedos y manías", "¿Qué bicho te da más asco o miedo?"], ["Miedos y manías", "¿Qué manía tienes antes de dormir?"], ["Miedos y manías", "¿Qué sonido no soportas?"], ["Miedos y manías", "¿Te dan miedo las alturas?"], ["Miedos y manías", "¿De qué lado de la cama duermes?"], ["Miedos y manías", "¿Qué es lo primero que haces al despertar?"], ["Miedos y manías", "¿Qué costumbre de otras personas te molesta más?"], ["Miedos y manías", "¿Te asustan las películas de terror?"], ["Miedos y manías", "¿Duermes con la luz o la tele encendida?"], ["Infancia y familia", "¿En qué ciudad naciste?"], ["Infancia y familia", "¿Cuál era tu dibujo animado favorito de pequeño?"], ["Infancia y familia", "¿Cuántos hermanos tienes?"], ["Infancia y familia", "¿Qué querías ser de mayor?"], ["Infancia y familia", "¿Cómo te llamaban de pequeño?"], ["Infancia y familia", "¿Cuál fue tu primera mascota?"], ["Infancia y familia", "¿Qué asignatura se te daba mejor?"], ["Infancia y familia", "¿Qué asignatura odiabas?"], ["Infancia y familia", "¿Cuál es el día de tu cumpleaños?"], ["Infancia y familia", "¿Con qué familiar te llevas mejor?"], ["Gustos y ocio", "¿Cuál es tu hobby favorito?"], ["Gustos y ocio", "¿Qué deporte te gusta más?"], ["Gustos y ocio", "¿Playa o montaña?"], ["Gustos y ocio", "¿Libro, serie o videojuego?"], ["Gustos y ocio", "¿Qué app usas más en el móvil?"], ["Gustos y ocio", "¿Qué canción te sabes de memoria?"], ["Gustos y ocio", "¿Cuál es tu videojuego o juego de mesa favorito?"], ["Gustos y ocio", "¿Qué plan harías un domingo libre?"], ["Gustos y ocio", "¿Fiesta fuera o noche en casa?"], ["Gustos y ocio", "¿Perro o gato?"], ["Viajes y sueños", "¿A qué país te gustaría viajar?"], ["Viajes y sueños", "¿Cuál ha sido tu mejor viaje?"], ["Viajes y sueños", "¿Dónde te gustaría vivir?"], ["Viajes y sueños", "Si ganaras la lotería, ¿qué comprarías primero?"], ["Viajes y sueños", "¿Cuál es tu coche soñado?"], ["Viajes y sueños", "¿Qué superpoder elegirías?"], ["Viajes y sueños", "¿Qué famoso te gustaría conocer?"], ["Viajes y sueños", "¿Qué te gustaría aprender a hacer?"], ["Viajes y sueños", "¿Avión, tren, coche o barco?"], ["Viajes y sueños", "¿Cuál es tu mayor sueño?"], ["Estilo y día a día", "¿Qué número de pie calzas?"], ["Estilo y día a día", "¿Cuánto mides?"], ["Estilo y día a día", "¿Qué prenda usas más?"], ["Estilo y día a día", "¿Cuál es tu perfume o colonia?"], ["Estilo y día a día", "¿Ducha por la mañana o por la noche?"], ["Estilo y día a día", "¿Cuánto tardas en arreglarte?"], ["Estilo y día a día", "¿Qué color de ropa usas más?"], ["Estilo y día a día", "¿Zapatillas, botas o sandalias?"], ["Estilo y día a día", "¿Qué tarea de casa odias más?"], ["Estilo y día a día", "¿Qué nunca olvidas al salir de casa?"], ["Nosotros", "¿Dónde nos conocimos?"], ["Nosotros", "¿En qué año nos conocimos?"], ["Nosotros", "¿Qué fue lo primero que pensaste de mí?"], ["Nosotros", "¿Quién de los dos habla más?"], ["Nosotros", "¿Quién tarda más en contestar los mensajes?"], ["Nosotros", "¿Cuál ha sido nuestro momento más divertido?"], ["Nosotros", "¿Quién suele pedir perdón primero?"], ["Nosotros", "¿Qué canción te recuerda a nosotros?"], ["Nosotros", "¿Cuál fue nuestro primer plan juntos?"], ["Nosotros", "¿Quién es más probable que se pierda?"], ["Elige uno", "¿Verano o invierno?"], ["Elige uno", "¿Llamada o mensaje?"], ["Elige uno", "¿Ciudad o campo?"], ["Elige uno", "¿Cine o sofá?"], ["Elige uno", "¿Chocolate o vainilla?"], ["Elige uno", "¿Madrugar o trasnochar?"], ["Elige uno", "¿Ahorrar o gastar?"], ["Elige uno", "¿Planificar o improvisar?"], ["Elige uno", "¿Viajar al pasado o al futuro?"], ["Elige uno", "¿Ser famoso o ser rico?"]];
+const $=i=>document.getElementById(i);
+let S={used:[],p:[],tab:'reglas'};
+function save(){try{localStorage.setItem('conoces',JSON.stringify(S))}catch(e){}}
+function show(t){S.tab=t;document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==t);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));save()}
+function el(t,p,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;p.appendChild(e);return e}
+function lista(){const f=$('busca').value.toLowerCase(),L=$('lista');L.textContent='';let cat,box;
+Q.forEach(([c,q],i)=>{if(f&&!(c+' '+q).toLowerCase().includes(f))return;if(c!==cat){cat=c;box=el('div',L,'card');el('h2',box,'',c)}
+const l=el('label',box,'q'+(S.used.includes(i)?' used':'')),k=el('input',l);k.type='checkbox';k.checked=S.used.includes(i);el('span',l,'',(i+1)+'. '+q);
+k.onchange=()=>{S.used=S.used.filter(n=>n!==i);if(k.checked)S.used.push(i);l.classList.toggle('used',k.checked);save()}})}
+function marcador(){const T=$('tabla');T.textContent='';const o=[...S.p].sort((a,b)=>b.pts-a.pts);
+o.forEach(p=>{const r=el('div',T,'card row');el('b',r,'grow',p.n);const b=(t,fn,lab)=>{const x=el('button',r,'',t);x.setAttribute('aria-label',lab+' '+p.n);x.onclick=()=>fn(x);return x};
+b('−1',()=>{p.pts=Math.max(0,p.pts-1);marcador()},'Restar punto a');el('span',r,'pts',p.pts);b('+1',()=>{p.pts++;marcador()},'Sumar punto a');
+b('✕',x=>{if(x.textContent==='✕'){x.textContent='¿Borrar?';return}S.p=S.p.filter(y=>y!==p);marcador()},'Borrar')});
+const top=o.length?o[0].pts:0,l=o.filter(p=>p.pts===top);
+$('estado').textContent=!top?'Añade las parejas y suma un punto por cada acierto.':l.length>1?'⚖️ Empate a '+top+': '+l.map(p=>p.n).join(' / ')+'. Mira la pestaña Desempate.':'🏆 Va ganando '+l[0].n+' con '+top+' puntos.';save()}
+try{Object.assign(S,JSON.parse(localStorage.getItem('conoces'))||{})}catch(e){}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+$('busca').oninput=lista;
+$('azar').onclick=()=>{const r=Q.map((_,i)=>i).filter(i=>!S.used.includes(i));if(!r.length){$('sale').textContent='Ya se han usado las 100.';return}const i=r[Math.random()*r.length|0];S.used.push(i);$('sale').textContent=(i+1)+'. '+Q[i][1];lista();save()};
+$('alta').onsubmit=e=>{e.preventDefault();const n=$('nombre').value.trim();if(!n)return;S.p.push({n,pts:0});$('nombre').value='';marcador()};
+lista();marcador();show(S.tab);
+</script>
+</body>
+</html>
